@@ -5,6 +5,8 @@ import { SignIn } from './pages/SignIn'
 import { Onboarding } from './pages/Onboarding'
 import { Placeholder } from './pages/Placeholder'
 import { Profile } from './pages/Profile'
+import { Discover } from './pages/Discover'
+import { GroupPage } from './pages/GroupPage'
 import { t } from './i18n/es'
 
 // Screens with the bottom tab bar. Keying the outlet by path re-runs the
@@ -30,11 +32,13 @@ function Gate() {
   return (
     <Routes>
       <Route element={<TabsLayout />}>
-        <Route index element={<Placeholder title={t.tabs.discover} />} />
+        <Route index element={<Discover />} />
         <Route path="mis-grupos" element={<Placeholder title={t.tabs.myGroups} />} />
         <Route path="crear" element={<Placeholder title={t.tabs.create} />} />
         <Route path="perfil" element={<Profile />} />
       </Route>
+      {/* Screens behind the tabs: no tab bar, a back button instead. */}
+      <Route path="grupo/:id" element={<GroupPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

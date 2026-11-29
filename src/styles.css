@@ -82,6 +82,8 @@ button { cursor: pointer; }
   justify-content: center;
   gap: 8px;
   transition: transform 80ms ease;
+  color: var(--ink);
+  text-decoration: none; /* also used on links */
 }
 .btn:active { transform: scale(0.97); }
 .btn-primary { background: var(--vis); }
@@ -164,3 +166,110 @@ input[type='range'] { width: 100%; accent-color: var(--ink); height: 40px; }
 
 .spacer { flex: 1; }
 .center { display: grid; place-items: center; min-height: 100%; }
+
+/* ── Race-bib session card ── */
+.bib {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  padding: 16px 16px 12px;
+  background: var(--card);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+/* the two safety-pin holes */
+.bib::before, .bib::after {
+  content: ''; position: absolute; top: 8px;
+  width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--ink);
+}
+.bib::before { left: 8px; }
+.bib::after { right: 8px; }
+.bib-num {
+  font: 800 52px/0.85 var(--font-display);
+  letter-spacing: -1px;
+  padding-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.bib-num small { display: block; margin-top: 6px; font: 700 13px var(--font-body); letter-spacing: 0.3px; color: var(--lane); }
+.bib-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.bib-title { font: 800 21px/1.05 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.bib-sub { font-size: 15px; color: var(--ink-2); }
+.bib-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-weight: 600; font-size: 15px; margin-top: 2px; }
+.bib-foot {
+  grid-column: 1 / -1;
+  margin-top: 8px; padding-top: 10px;
+  border-top: 2px dashed var(--soft);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  font-size: 15px; min-height: 40px;
+}
+.bib-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 13px; }
+.tag-gate { background: var(--ink); color: var(--paper); }
+.card-link { color: inherit; text-decoration: none; display: block; border-radius: var(--radius); }
+.card-link:active .bib { transform: scale(0.985); }
+.bib { transition: transform 80ms ease; }
+
+/* Group card with no upcoming sessions: same frame, no bib number */
+.bib.bib-empty { grid-template-columns: 1fr; }
+
+/* ── Discover ── */
+.city-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.city-head .display { overflow-wrap: anywhere; }
+.scroll-row {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px));
+  padding-block: 2px;
+}
+.scroll-row::-webkit-scrollbar { display: none; }
+.scroll-row .sep { flex: 0 0 2px; background: var(--soft); margin-inline: 4px; }
+.list { display: flex; flex-direction: column; gap: 14px; }
+.empty {
+  border: 2px dashed var(--ink-3); border-radius: var(--radius);
+  padding: 28px 20px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start;
+}
+.notice { font-size: 14px; color: var(--ink-2); }
+
+/* ── Bottom sheet (city picker) ── */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 20; background: rgba(20, 33, 61, 0.45); animation: fade 150ms ease-out; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 21;
+  background: var(--paper); border-top: var(--border); border-radius: 16px 16px 0 0;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  display: flex; flex-direction: column; gap: 14px;
+  animation: slide-up 200ms ease-out;
+}
+@keyframes slide-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet, .sheet-backdrop { animation: none; } }
+
+/* ── Group page ── */
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: -4px; }
+.back-btn {
+  min-height: var(--tap); min-width: var(--tap); margin-left: -10px; padding: 0 10px;
+  display: inline-flex; align-items: center; gap: 4px;
+  background: none; border: 0; font-weight: 600; font-size: 16px;
+}
+.facts { display: grid; grid-template-columns: 1fr 1fr; border: var(--border); border-radius: var(--radius); background: var(--card); }
+.facts > div { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.facts > div:nth-child(odd) { border-right: 2px solid var(--soft); }
+.facts > div:nth-child(n + 3) { border-top: 2px solid var(--soft); }
+.facts dt { font-size: 13px; color: var(--ink-2); }
+.facts dd { margin: 0; font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
+.section-title { font: 800 22px/1 var(--font-display); text-transform: uppercase; margin: 8px 0 0; }
+.pinned { background: var(--card); border: var(--border); border-left-width: 6px; border-radius: var(--radius); padding: 12px 14px; white-space: pre-line; }
+.prose { margin: 0; white-space: pre-line; line-height: 1.5; }
+.gate { border: var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--card); }
+.gate-bar { height: 10px; border-radius: 5px; background: var(--soft); overflow: hidden; }
+.gate-bar span { display: block; height: 100%; background: var(--ink); }
+.gate.ok .gate-bar span { background: var(--ok); }
+.action-bar {
+  position: sticky; bottom: 0; z-index: 5;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: var(--paper); border-top: var(--border);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.screen.has-action { padding-bottom: 0; }
+.status-line { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.status-line::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
