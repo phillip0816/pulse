@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
+import { BackBar } from '../components/BackBar'
 import { SessionBib } from '../components/SessionBib'
 import { cityByKey } from '../lib/cities'
 import { formatPrice } from '../lib/format'
 import {
-  fetchAttendedCount, fetchGroup, fetchGroupContact, fetchMyRole, joinGroup, leaveGroup, type GroupDetail,
+  deleteSession, fetchAttendedCount, fetchGroup, fetchGroupContact, fetchMyRole, joinGroup, leaveGroup, type GroupDetail,
 } from '../lib/queries'
 import { joinGate } from '../lib/rules'
 import { t } from '../i18n/es'
@@ -19,7 +20,6 @@ function whatsappLink(phone: string, text: string) {
 
 export function GroupPage() {
   const { id = '' } = useParams()
-  const navigate = useNavigate()
   const { profile } = useAuth()
   const me = profile!.id
 
@@ -72,15 +72,20 @@ export function GroupPage() {
     }
   }
 
-  const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/'))
-  const topbar = (
-    <div className="topbar">
-      <button className="back-btn" onClick={goBack} aria-label={t.group.back}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-        {t.group.back}
-      </button>
-    </div>
-  )
+  // Admin: delete a session with two taps (first tap arms, second deletes).
+  const [armedDelete, setArmedDelete] = useState<string | null>(null)
+  async function removeSession(sessionId: string) {
+    if (armedDelete !== sessionId) return setArmedDelete(sessionId)
+    setArmedDelete(null)
+    try {
+      await deleteSession(sessionId)
+      await load()
+    } catch {
+      setActionError(t.admin.deleteError)
+    }
+  }
+
+  const topbar = <BackBar />
 
   if (loadError) {
     return (
@@ -147,7 +152,12 @@ export function GroupPage() {
         {group.sessions.length === 0 && <p className="muted" style={{ margin: 0 }}>{t.group.noSessions}</p>}
         {group.sessions.map((s) => (
           <SessionBib key={s.id} session={s} timezone={group.timezone} currency={group.currency} title={s.meeting_point}
-            subtitle={s.what_to_bring || undefined} />
+            subtitle={s.what_to_bring || undefined}
+            action={role === 'admin' && (
+              <button className="del-btn" onClick={() => removeSession(s.id)}>
+                {armedDelete === s.id ? t.admin.confirmDelete : t.admin.deleteSession}
+              </button>
+            )} />
         ))}
       </section>
 
@@ -160,19 +170,26 @@ export function GroupPage() {
             {busy ? t.group.joining : gate.allowed ? t.group.join : t.group.gateMissing(gate.missing)}
           </button>
         )}
-        {role && (
+        {role === 'admin' && (
           <>
-            <span className="status-line">{role === 'admin' ? t.group.youAreAdmin : t.group.youAreMember}</span>
+            <span className="status-line">{t.group.youAreAdmin}</span>
+            <div className="admin-tools">
+              <Link className="btn" to={`/grupo/${group.id}/editar`}>{t.admin.editGroup}</Link>
+              <Link className="btn btn-primary" to={`/grupo/${group.id}/nueva-sesion`}>{t.admin.addSession}</Link>
+            </div>
+          </>
+        )}
+        {role === 'member' && (
+          <>
+            <span className="status-line">{t.group.youAreMember}</span>
             {phone ? (
               <a className="btn btn-primary btn-block" href={whatsappLink(phone, t.group.whatsappText(group.name))} target="_blank" rel="noreferrer">
                 {t.group.whatsapp}
               </a>
             ) : (
-              role === 'member' && <span className="notice">{t.group.noPhone}</span>
+              <span className="notice">{t.group.noPhone}</span>
             )}
-            {role === 'member' && (
-              <button className="link-btn" style={{ alignSelf: 'center' }} disabled={busy} onClick={leave}>{t.group.leave}</button>
-            )}
+            <button className="link-btn" style={{ alignSelf: 'center' }} disabled={busy} onClick={leave}>{t.group.leave}</button>
           </>
         )}
         {!role && gate.allowed && <span className="notice" style={{ textAlign: 'center' }}>{t.group.joinToContact}</span>}

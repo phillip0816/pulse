@@ -7,6 +7,9 @@ import { Placeholder } from './pages/Placeholder'
 import { Profile } from './pages/Profile'
 import { Discover } from './pages/Discover'
 import { GroupPage } from './pages/GroupPage'
+import { CreateGroup } from './pages/CreateGroup'
+import { EditGroup } from './pages/EditGroup'
+import { NewSession } from './pages/NewSession'
 import { t } from './i18n/es'
 
 // Screens with the bottom tab bar. Keying the outlet by path re-runs the
@@ -34,11 +37,13 @@ function Gate() {
       <Route element={<TabsLayout />}>
         <Route index element={<Discover />} />
         <Route path="mis-grupos" element={<Placeholder title={t.tabs.myGroups} />} />
-        <Route path="crear" element={<Placeholder title={t.tabs.create} />} />
+        <Route path="crear" element={<CreateGroup />} />
         <Route path="perfil" element={<Profile />} />
       </Route>
       {/* Screens behind the tabs: no tab bar, a back button instead. */}
       <Route path="grupo/:id" element={<GroupPage />} />
+      <Route path="grupo/:id/editar" element={<EditGroup />} />
+      <Route path="grupo/:id/nueva-sesion" element={<NewSession />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

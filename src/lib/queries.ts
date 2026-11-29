@@ -2,7 +2,7 @@
 // Note: groups are always selected with GROUP_COLS, never "*": the
 // contact_phone column is closed by the database and "*" would be refused.
 import { supabase } from './supabase'
-import type { Group, SessionWithCount } from './types'
+import type { Group, Session, SessionWithCount } from './types'
 
 export const GROUP_COLS =
   'id, name, activity, city, area, timezone, lat, lng, description, admin_id, price_cents, currency, min_attended, fixed_info'
@@ -93,4 +93,38 @@ export async function leaveGroup(groupId: string, userId: string) {
 export async function updateMyCity(userId: string, city: string) {
   const { error } = await supabase.from('profiles').update({ city }).eq('id', userId)
   if (error) throw error
+}
+
+// ───────── Admin: groups and sessions ─────────
+// The database only lets the group's admin write these (see the migration).
+
+export type GroupInput = Omit<Group, 'id' | 'admin_id'> & { contact_phone: string }
+export type SessionInput = Omit<Session, 'id'>
+
+export async function createGroup(input: GroupInput, adminId: string): Promise<string> {
+  const { data, error } = await supabase.from('groups').insert({ ...input, admin_id: adminId }).select('id').single()
+  if (error) throw error
+  return data.id
+}
+
+export async function updateGroup(id: string, input: GroupInput) {
+  const { error } = await supabase.from('groups').update(input).eq('id', id)
+  if (error) throw error
+}
+
+export async function createSessions(rows: SessionInput[]) {
+  const { error } = await supabase.from('sessions').insert(rows)
+  if (error) throw error
+}
+
+export async function deleteSession(id: string) {
+  const { error } = await supabase.from('sessions').delete().eq('id', id)
+  if (error) throw error
+}
+
+/** Groups I organize (for the Crear tab). */
+export async function fetchMyAdminGroups(userId: string): Promise<Pick<Group, 'id' | 'name' | 'area' | 'city'>[]> {
+  const { data, error } = await supabase.from('groups').select('id, name, area, city').eq('admin_id', userId).order('created_at')
+  if (error) throw error
+  return data ?? []
 }

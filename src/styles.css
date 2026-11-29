@@ -273,3 +273,21 @@ input[type='range'] { width: 100%; accent-color: var(--ink); height: 40px; }
 .screen.has-action { padding-bottom: 0; }
 .status-line { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .status-line::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
+
+/* ── Forms (create / edit) ── */
+.form { display: flex; flex-direction: column; gap: 16px; }
+.label { font-weight: 600; font-size: 15px; }
+.textarea { min-height: 96px; padding: 12px 14px; resize: vertical; line-height: 1.4; }
+select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row-2 > .field { min-width: 0; }
+.row-2 .input { width: 100%; }
+.toggle {
+  display: flex; gap: 12px; align-items: flex-start;
+  border: var(--border); border-radius: var(--radius); background: var(--card); padding: 14px; cursor: pointer;
+}
+.toggle input { width: 24px; height: 24px; margin: 0; accent-color: var(--ink); flex: none; }
+.admin-tools { display: flex; gap: 10px; }
+.admin-tools .btn { flex: 1; }
+.del-btn { background: none; border: 0; min-height: 40px; padding: 0 4px; font-weight: 700; color: var(--lane); }
