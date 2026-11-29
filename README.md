@@ -16,8 +16,15 @@ npm run dev               # http://localhost:5173 — ábrelo en modo móvil del
 |---|---|
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` | Comprueba tipos y genera `dist/` |
-| `npm test` | Tests unitarios (reglas de entrada y ventana de asistencia) |
+| `npm run preview` | Sirve el build de producción (para probar la PWA y el modo sin conexión) |
+| `npm test` | Tests unitarios: requisito de entrada, ventana de asistencia, botón de cada sesión, filtros, horas locales |
 | `npm run test:db` | Tests de seguridad contra la base de datos real (crea y borra usuarios de prueba) |
+| `npm run test:e2e` | Ciclo completo en Android (Chrome) e iPhone (Safari/WebKit). Espera ~3 min a que empiece una sesión de verdad. La primera vez: `npx playwright install chromium webkit` |
+| `node scripts/make-icons.mjs` | Regenera los iconos de la app en `public/` |
+
+## PWA
+
+Se instala desde el navegador: en Android aparece "Instalar" en Perfil; en iPhone, Safari → Compartir → "Añadir a pantalla de inicio". La app (código, iconos y fuentes) queda guardada en el teléfono y abre sin conexión; los datos de Supabase nunca se cachean, siempre son frescos.
 
 ## Variables de entorno (`.env`, nunca se sube a git)
 
@@ -61,7 +68,7 @@ scripts/db.mjs      ejecuta SQL contra el proyecto
 - [x] Hito 2 — Descubrir, página de grupo, unirse
 - [x] Hito 3 — Crear grupo y sesiones
 - [x] Hito 4 — "Voy", asistencia, historial y requisito de entrada
-- [ ] Hito 5 — estados vacíos/carga/error, PWA, tests
+- [x] Hito 5 — estados vacíos/carga/error, PWA, tests
 - [ ] Hito 6 — deploy público
 
 Fuera de v1: chat (se usa WhatsApp), pagos (solo se muestra el precio), funciones de seguridad, mapa, notificaciones push, apps nativas.

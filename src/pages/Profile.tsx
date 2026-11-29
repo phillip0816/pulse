@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { Avatar } from '../components/Avatar'
+import { InstallHint } from '../components/InstallHint'
 import { cityByKey } from '../lib/cities'
 import { formatPace, formatSessionTime } from '../lib/format'
 import { squareJpeg } from '../lib/image'
@@ -91,6 +92,8 @@ export function Profile() {
       ) : (
         <button className="link-btn" style={{ alignSelf: 'flex-start', paddingBlock: 0 }} onClick={() => setEditing(true)}>{t.profile.edit}</button>
       )}
+
+      <InstallHint />
 
       <div className="stats">
         <div><b>{history?.length ?? '–'}</b><span>{t.profile.sessionsAttended}</span></div>

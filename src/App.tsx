@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider, isOnboarded, useAuth } from './auth/AuthProvider'
 import { TabBar } from './components/TabBar'
+import { ErrorBoundary, OfflineBanner } from './components/States'
 import { SignIn } from './pages/SignIn'
 import { Onboarding } from './pages/Onboarding'
 import { Profile } from './pages/Profile'
@@ -53,10 +54,13 @@ function Gate() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Gate />
-      </AuthProvider>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AuthProvider>
+          <OfflineBanner />
+          <Gate />
+        </AuthProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   )
 }

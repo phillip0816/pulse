@@ -13,6 +13,21 @@ type AuthState = {
 
 const AuthContext = createContext<AuthState | null>(null)
 
+// Last loaded profile, kept on the device. Only a convenience: the database
+// stays the source of truth, and storage may be unavailable (private mode).
+const CACHE_KEY = 'pulse.profile'
+function readCachedProfile(userId: string): Profile | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null') as Profile | null
+    return p?.id === userId ? p : null
+  } catch {
+    return null
+  }
+}
+function writeCachedProfile(p: Profile) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(p)) } catch { /* ignore */ }
+}
+
 // Keeps the signed-in session and that user's profile available everywhere.
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
@@ -28,20 +43,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoadedFor(null)
       return
     }
-    const { data } = await supabase
+    // Show the last known profile at once (fast start, works offline),
+    // then refresh it from the database in the background.
+    const cached = readCachedProfile(userId)
+    if (cached) {
+      setProfile(cached)
+      setLoadedFor(userId)
+    }
+    const { data, error } = await supabase
       .from('profiles')
       .select('id, name, photo_url, city, activity, pace_sec_km')
       .eq('id', userId)
       .single()
+    if (error && cached) return // offline or server hiccup: keep the cached profile
     setProfile(data)
     setLoadedFor(userId)
+    if (data) writeCachedProfile(data)
   }, [])
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
+    supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
-      await loadProfile(data.session?.user.id)
       setBooting(false)
+      loadProfile(data.session?.user.id)
     })
     const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession)
@@ -57,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profile,
     refreshProfile: () => loadProfile(session?.user.id),
     signOut: async () => {
+      try { localStorage.removeItem(CACHE_KEY) } catch { /* ignore */ }
       await supabase.auth.signOut()
     },
   }

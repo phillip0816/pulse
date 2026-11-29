@@ -8,6 +8,17 @@ export const es = {
     loading: 'Cargando…',
     comingSoon: 'Esta pantalla llega en el próximo hito.',
     retry: 'Reintentar',
+    offline: 'Sin conexión. Lo que ves puede no estar al día.',
+    crashTitle: 'Algo se rompió',
+    crashBody: 'Esta pantalla falló. Vuelve al inicio y sigue desde ahí.',
+    crashAction: 'Volver al inicio',
+  },
+  install: {
+    title: 'Instala Pulse',
+    android: 'Tenla en tu pantalla de inicio, como una app.',
+    androidButton: 'Instalar',
+    ios: 'En Safari, toca Compartir y luego "Añadir a pantalla de inicio".',
+    dismiss: 'Ahora no',
   },
   tabs: {
     discover: 'Descubrir',

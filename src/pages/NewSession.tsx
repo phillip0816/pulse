@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { BackBar } from '../components/BackBar'
 import { parsePrice } from '../components/GroupForm'
+import { ErrorState } from '../components/States'
 import { cityByKey } from '../lib/cities'
 import { formatPace, formatSessionTime } from '../lib/format'
 import { createSessions, fetchGroup, type GroupDetail, type SessionInput } from '../lib/queries'
@@ -16,6 +17,7 @@ export function NewSession() {
   const navigate = useNavigate()
   const { profile } = useAuth()
   const [group, setGroup] = useState<GroupDetail | null | undefined>(undefined)
+  const [loadError, setLoadError] = useState(false)
 
   const [date, setDate] = useState('')
   const [time, setTime] = useState('07:00')
@@ -44,9 +46,10 @@ export function NewSession() {
         if (last.capacity) setCapacity(String(last.capacity))
         setBring(last.what_to_bring)
       }
-    }, () => setGroup(null))
+    }, () => setLoadError(true))
   }, [id])
 
+  if (loadError) return <main className="screen no-tabs"><BackBar /><ErrorState message={t.group.loadError} /></main>
   if (group === undefined) return <main className="screen no-tabs"><BackBar /><p className="muted">{t.app.loading}</p></main>
   if (!group || group.admin_id !== profile!.id) {
     return <main className="screen no-tabs"><BackBar /><div className="empty">{t.admin.notAdmin}</div></main>

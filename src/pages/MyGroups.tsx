@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { SessionBib } from '../components/SessionBib'
+import { ErrorState, LoadingBibs } from '../components/States'
 import { fetchMyGroups, fetchMyNextSessions, type GroupSummary, type MyNextSession } from '../lib/queries'
 import { attendanceWindow } from '../lib/rules'
 import { useNow } from '../lib/useNow'
@@ -30,7 +31,7 @@ export function MyGroups() {
     return (
       <main className="screen">
         <h1 className="display display-l">{t.tabs.myGroups}</h1>
-        <div className="empty"><p style={{ margin: 0 }}>{t.discover.loadError}</p><button className="btn" onClick={load}>{t.app.retry}</button></div>
+        <ErrorState message={t.discover.loadError} onRetry={load} />
       </main>
     )
   }
@@ -38,7 +39,7 @@ export function MyGroups() {
   return (
     <main className="screen">
       <h1 className="display display-l">{t.tabs.myGroups}</h1>
-      {(next === null || groups === null) && <p className="muted">{t.app.loading}</p>}
+      {(next === null || groups === null) && <LoadingBibs count={2} />}
 
       {next && (
         <section className="list">

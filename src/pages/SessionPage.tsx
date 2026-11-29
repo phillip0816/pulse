@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { Avatar } from '../components/Avatar'
 import { BackBar } from '../components/BackBar'
+import { ErrorState, LoadingBibs } from '../components/States'
 import { formatPace, formatPrice, formatSessionTime } from '../lib/format'
 import { cancelRsvp, confirmAttendance, fetchMyRole, fetchSession, rsvp, type SessionDetail } from '../lib/queries'
 import { sessionAction } from '../lib/rules'
@@ -50,12 +51,10 @@ export function SessionPage() {
 
   if (loadError) {
     return (
-      <main className="screen no-tabs"><BackBar />
-        <div className="empty"><p style={{ margin: 0 }}>{t.group.loadError}</p><button className="btn" onClick={load}>{t.app.retry}</button></div>
-      </main>
+      <main className="screen no-tabs"><BackBar /><ErrorState message={t.group.loadError} onRetry={load} /></main>
     )
   }
-  if (s === undefined) return <main className="screen no-tabs"><BackBar /><p className="muted">{t.app.loading}</p></main>
+  if (s === undefined) return <main className="screen no-tabs"><BackBar /><LoadingBibs count={1} /></main>
   if (s === null) return <main className="screen no-tabs"><BackBar /><div className="empty">{t.session.notFound}</div></main>
 
   const mine = s.attendees.find((a) => a.user_id === me)

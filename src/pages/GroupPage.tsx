@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { BackBar } from '../components/BackBar'
 import { SessionBib } from '../components/SessionBib'
+import { ErrorState, LoadingBibs } from '../components/States'
 import { cityByKey } from '../lib/cities'
 import { formatPrice } from '../lib/format'
 import {
@@ -104,18 +105,8 @@ export function GroupPage() {
 
   const topbar = <BackBar />
 
-  if (loadError) {
-    return (
-      <main className="screen no-tabs">
-        {topbar}
-        <div className="empty">
-          <p style={{ margin: 0 }}>{t.group.loadError}</p>
-          <button className="btn" onClick={load}>{t.app.retry}</button>
-        </div>
-      </main>
-    )
-  }
-  if (group === undefined) return <main className="screen no-tabs">{topbar}<p className="muted">{t.app.loading}</p></main>
+  if (loadError) return <main className="screen no-tabs">{topbar}<ErrorState message={t.group.loadError} onRetry={load} /></main>
+  if (group === undefined) return <main className="screen no-tabs">{topbar}<LoadingBibs count={2} /></main>
   if (group === null) return <main className="screen no-tabs">{topbar}<div className="empty">{t.group.notFound}</div></main>
 
   const gate = joinGate(attended, group.min_attended)

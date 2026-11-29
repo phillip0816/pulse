@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { CitySheet } from '../components/CitySheet'
 import { SessionBib } from '../components/SessionBib'
+import { ErrorState, LoadingBibs } from '../components/States'
 import { ACTIVITIES } from '../lib/activities'
 import { cityByKey } from '../lib/cities'
 import { groupMatches, sessionMatches, type Filters, type PaceBand, type Weekday } from '../lib/filters'
@@ -97,13 +98,8 @@ export function Discover() {
       </div>
       {locationDenied && <p className="notice" style={{ margin: 0 }}>{t.discover.locationDenied}</p>}
 
-      {error && (
-        <div className="empty">
-          <p style={{ margin: 0 }}>{t.discover.loadError}</p>
-          <button className="btn" onClick={load}>{t.app.retry}</button>
-        </div>
-      )}
-      {!error && groups === null && <p className="muted">{t.app.loading}</p>}
+      {error && <ErrorState message={t.discover.loadError} onRetry={load} />}
+      {!error && groups === null && <LoadingBibs />}
 
       {groups && visible.length === 0 && (
         <div className="empty">
