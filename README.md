@@ -60,7 +60,7 @@ scripts/db.mjs      ejecuta SQL contra el proyecto
 - [x] Hito 1 — proyecto, esquema con seguridad, inicio de sesión, onboarding, datos de prueba
 - [x] Hito 2 — Descubrir, página de grupo, unirse
 - [x] Hito 3 — Crear grupo y sesiones
-- [ ] Hito 4 — "Voy", asistencia, historial y requisito de entrada
+- [x] Hito 4 — "Voy", asistencia, historial y requisito de entrada
 - [ ] Hito 5 — estados vacíos/carga/error, PWA, tests
 - [ ] Hito 6 — deploy público
 

@@ -291,3 +291,41 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .admin-tools { display: flex; gap: 10px; }
 .admin-tools .btn { flex: 1; }
 .del-btn { background: none; border: 0; min-height: 40px; padding: 0 4px; font-weight: 700; color: var(--lane); }
+
+/* ── Session page ── */
+.session-head { display: flex; flex-direction: column; gap: 6px; }
+.session-group { font: 800 24px/1.05 var(--font-display); text-transform: uppercase; color: var(--ink); text-underline-offset: 4px; }
+.rows { margin: 0; border: var(--border); border-radius: var(--radius); background: var(--card); }
+.rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 14px; }
+.rows > div + div { border-top: 2px solid var(--soft); }
+.rows dt { color: var(--ink-2); font-size: 15px; flex: none; }
+.rows dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.people li { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.people li + li { border-top: 2px solid var(--soft); }
+.people-name { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.avatar { border-radius: 50%; object-fit: cover; flex: none; border: 2px solid var(--ink); }
+.avatar-initials { display: inline-grid; place-items: center; background: var(--vis); color: var(--ink); font-family: var(--font-display); font-weight: 800; }
+.tag-ok { background: var(--ok); color: #fff; }
+
+/* Bib that opens a page, with its own button inside: the title link stretches
+   over the whole card, and the action sits above it. */
+.bib-link { color: inherit; text-decoration: none; }
+.bib-link::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.bib-foot > :not(span:first-child) { position: relative; z-index: 1; }
+.btn-sm { min-height: 40px; padding: 0 16px; font-size: 18px; }
+.btn-going { background: var(--ink); color: var(--paper); }
+
+/* ── Profile ── */
+.profile-head { display: flex; align-items: center; gap: 16px; }
+.photo-btn { position: relative; padding: 0; border: 0; background: none; border-radius: 50%; }
+.photo-btn small { position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); border: var(--border); border-radius: var(--radius); background: var(--card); }
+.stats > div { padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.stats > div + div { border-left: 2px solid var(--soft); }
+.stats b { font: 800 34px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.stats span { font-size: 13px; color: var(--ink-2); }
+.history li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding: 10px 0; }
+.history li + li { border-top: 2px solid var(--soft); }
+.history .h-date { font: 800 20px/1.1 var(--font-display); color: var(--lane); grid-row: span 2; min-width: 64px; }
+.history .h-title { font-weight: 700; }

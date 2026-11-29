@@ -3,13 +3,14 @@ import { AuthProvider, isOnboarded, useAuth } from './auth/AuthProvider'
 import { TabBar } from './components/TabBar'
 import { SignIn } from './pages/SignIn'
 import { Onboarding } from './pages/Onboarding'
-import { Placeholder } from './pages/Placeholder'
 import { Profile } from './pages/Profile'
 import { Discover } from './pages/Discover'
 import { GroupPage } from './pages/GroupPage'
 import { CreateGroup } from './pages/CreateGroup'
 import { EditGroup } from './pages/EditGroup'
 import { NewSession } from './pages/NewSession'
+import { MyGroups } from './pages/MyGroups'
+import { SessionPage } from './pages/SessionPage'
 import { t } from './i18n/es'
 
 // Screens with the bottom tab bar. Keying the outlet by path re-runs the
@@ -36,7 +37,7 @@ function Gate() {
     <Routes>
       <Route element={<TabsLayout />}>
         <Route index element={<Discover />} />
-        <Route path="mis-grupos" element={<Placeholder title={t.tabs.myGroups} />} />
+        <Route path="mis-grupos" element={<MyGroups />} />
         <Route path="crear" element={<CreateGroup />} />
         <Route path="perfil" element={<Profile />} />
       </Route>
@@ -44,6 +45,7 @@ function Gate() {
       <Route path="grupo/:id" element={<GroupPage />} />
       <Route path="grupo/:id/editar" element={<EditGroup />} />
       <Route path="grupo/:id/nueva-sesion" element={<NewSession />} />
+      <Route path="sesion/:id" element={<SessionPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

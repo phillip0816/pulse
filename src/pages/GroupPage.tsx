@@ -6,9 +6,11 @@ import { SessionBib } from '../components/SessionBib'
 import { cityByKey } from '../lib/cities'
 import { formatPrice } from '../lib/format'
 import {
-  deleteSession, fetchAttendedCount, fetchGroup, fetchGroupContact, fetchMyRole, joinGroup, leaveGroup, type GroupDetail,
+  cancelRsvp, deleteSession, fetchAttendedCount, fetchGroup, fetchGroupContact, fetchMyRole, fetchMyRsvps, joinGroup,
+  leaveGroup, rsvp, type GroupDetail,
 } from '../lib/queries'
-import { joinGate } from '../lib/rules'
+import { joinGate, sessionAction } from '../lib/rules'
+import { useNow } from '../lib/useNow'
 import { t } from '../i18n/es'
 
 type Role = 'admin' | 'member' | null
@@ -22,6 +24,7 @@ export function GroupPage() {
   const { id = '' } = useParams()
   const { profile } = useAuth()
   const me = profile!.id
+  const now = useNow()
 
   const [group, setGroup] = useState<GroupDetail | null | undefined>(undefined) // undefined = loading
   const [role, setRole] = useState<Role>(null)
@@ -30,6 +33,19 @@ export function GroupPage() {
   const [loadError, setLoadError] = useState(false)
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [myRsvps, setMyRsvps] = useState<Set<string>>(new Set())
+
+  // One-tap "Voy" right on the card (tap again to cancel).
+  async function toggleRsvp(sessionId: string) {
+    setActionError(null)
+    try {
+      if (myRsvps.has(sessionId)) await cancelRsvp(sessionId, me)
+      else await rsvp(sessionId, me)
+    } catch {
+      setActionError(myRsvps.has(sessionId) ? t.session.cancelError : t.session.rsvpError)
+    }
+    await load()
+  }
 
   const load = useCallback(async () => {
     setLoadError(false)
@@ -40,6 +56,7 @@ export function GroupPage() {
       setAttended(a)
       // The database only returns the phone to members.
       setPhone(r ? await fetchGroupContact(id) : null)
+      setMyRsvps(r && g ? await fetchMyRsvps(me, g.sessions.map((s) => s.id)) : new Set())
     } catch {
       setLoadError(true)
     }
@@ -150,15 +167,31 @@ export function GroupPage() {
       <section className="list">
         <h2 className="section-title">{t.group.upcoming}</h2>
         {group.sessions.length === 0 && <p className="muted" style={{ margin: 0 }}>{t.group.noSessions}</p>}
-        {group.sessions.map((s) => (
-          <SessionBib key={s.id} session={s} timezone={group.timezone} currency={group.currency} title={s.meeting_point}
-            subtitle={s.what_to_bring || undefined}
-            action={role === 'admin' && (
-              <button className="del-btn" onClick={() => removeSession(s.id)}>
-                {armedDelete === s.id ? t.admin.confirmDelete : t.admin.deleteSession}
-              </button>
-            )} />
-        ))}
+        {group.sessions.map((s) => {
+          // Same rule as the session page decides the card's button.
+          const action = sessionAction({
+            isMember: !!role, hasRsvp: myRsvps.has(s.id), attended: false,
+            going: s.going, capacity: s.capacity, startsAt: new Date(s.starts_at), now,
+          })
+          return (
+            <SessionBib key={s.id} session={s} timezone={group.timezone} currency={group.currency} title={s.meeting_point}
+              subtitle={s.what_to_bring || undefined}
+              to={`/sesion/${s.id}`}
+              action={
+                role === 'admin' ? (
+                  <button className="del-btn" onClick={() => removeSession(s.id)}>
+                    {armedDelete === s.id ? t.admin.confirmDelete : t.admin.deleteSession}
+                  </button>
+                ) : action === 'going' ? (
+                  <button className="btn btn-sm btn-going" aria-pressed="true" onClick={() => toggleRsvp(s.id)}>{t.session.youGo} ✓</button>
+                ) : action === 'voy' ? (
+                  <button className="btn btn-sm btn-primary" onClick={() => toggleRsvp(s.id)}>{t.session.voy}</button>
+                ) : action === 'confirm' ? (
+                  <Link className="btn btn-sm btn-primary" to={`/sesion/${s.id}`}>{t.myGroups.confirmNow}</Link>
+                ) : null
+              } />
+          )
+        })}
       </section>
 
       <div className="spacer" />

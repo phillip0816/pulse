@@ -19,3 +19,32 @@ export function attendanceWindow(startsAt: Date, now: Date): 'before' | 'open' |
   if (n <= end) return 'open'
   return 'closed'
 }
+
+export type SessionAction =
+  | 'join'          // not a member: join the group first
+  | 'voy'           // can tap "Voy"
+  | 'full'          // no spots left
+  | 'going'         // tapped "Voy", session not started (can cancel)
+  | 'confirm'       // tapped "Voy", window open, not yet confirmed
+  | 'confirmed'     // attendance confirmed
+  | 'missed'        // tapped "Voy" but the window closed without confirming
+  | 'startedNoRsvp' // started, and I hadn't tapped "Voy"
+
+/** Which single action a person sees on a session. Mirrors the database rules. */
+export function sessionAction(p: {
+  isMember: boolean
+  hasRsvp: boolean
+  attended: boolean
+  going: number
+  capacity: number | null
+  startsAt: Date
+  now: Date
+}): SessionAction {
+  if (p.attended) return 'confirmed'
+  const w = attendanceWindow(p.startsAt, p.now)
+  if (p.hasRsvp) return w === 'before' ? 'going' : w === 'open' ? 'confirm' : 'missed'
+  if (w !== 'before') return 'startedNoRsvp'
+  if (!p.isMember) return 'join'
+  if (p.capacity !== null && p.going >= p.capacity) return 'full'
+  return 'voy'
+}
