@@ -1,0 +1,166 @@
+/* Pulse · Dirección "Dorsal": every session card is a race bib.
+   Paper + navy ink, hi-vis yellow only on the one primary action. */
+:root {
+  --paper: #f6f5f0;
+  --card: #ffffff;
+  --ink: #14213d;
+  --ink-2: #4a5470;   /* secondary text */
+  --ink-3: #7a8197;   /* tertiary / inactive tabs */
+  --soft: #e6e7ec;    /* dividers, disabled fills */
+  --vis: #d9f23b;     /* hi-vis: primary action only */
+  --lane: #e4572e;    /* track red: dates, alerts */
+  --ok: #1f8a5b;
+
+  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius: 6px;
+  --border: 2px solid var(--ink);
+  --tap: 48px;        /* minimum touch target */
+  --tabbar-h: 64px;
+
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.4 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--lane); outline-offset: 2px; }
+
+/* ── Type ── */
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+.display-xl { font-size: 56px; }
+.display-l { font-size: 40px; }
+.display-m { font-size: 28px; }
+.muted { color: var(--ink-2); }
+
+/* ── Screen scaffolding ── */
+.screen {
+  min-height: 100dvh; /* dynamic viewport height: correct with mobile browser bars */
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) max(16px, env(safe-area-inset-right, 0px))
+    calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 24px) max(16px, env(safe-area-inset-left, 0px));
+}
+.screen.no-tabs { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
+.fade-in { animation: fade 180ms ease-out; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }
+
+/* ── Buttons ── */
+.btn {
+  min-height: var(--tap);
+  padding: 0 20px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 80ms ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--vis); }
+.btn-block { width: 100%; }
+.btn:disabled { background: var(--soft); border-color: var(--ink-3); color: var(--ink-3); cursor: default; transform: none; }
+.link-btn {
+  background: none; border: 0; padding: 12px 0; min-height: var(--tap);
+  color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* ── Forms ── */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 600; font-size: 15px; }
+.input {
+  min-height: 52px;
+  padding: 0 14px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-size: 17px; /* ≥16px stops iOS Safari from zooming in */
+}
+.input:focus { outline: none; box-shadow: 0 0 0 3px var(--vis); }
+.hint { font-size: 14px; color: var(--ink-2); }
+.error {
+  border-left: 4px solid var(--lane);
+  background: #fdeee9;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  font-size: 15px;
+}
+
+/* ── Choice chips (city, activity) ── */
+.choices { display: flex; flex-direction: column; gap: 10px; }
+.choice {
+  min-height: 56px;
+  padding: 0 16px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  display: flex; align-items: center; justify-content: space-between;
+  font-weight: 600; font-size: 17px; text-align: left;
+}
+.choice[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.choice:disabled { border-color: var(--soft); color: var(--ink-3); cursor: default; }
+.choice small { font-weight: 500; font-size: 14px; opacity: 0.75; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 40px; padding: 0 14px;
+  border: 1.5px solid var(--ink); border-radius: 999px; background: transparent;
+  font-weight: 600; font-size: 15px; white-space: nowrap;
+}
+.chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.chip:disabled { border-color: var(--soft); color: var(--ink-3); }
+
+/* ── Bottom tab bar ── */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: var(--paper);
+  border-top: var(--border);
+  padding: 6px max(4px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+}
+.tab {
+  min-height: 52px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--ink-3); text-decoration: none; font-weight: 600; font-size: 12px;
+}
+.tab svg { width: 26px; height: 26px; padding: 1px; border-radius: var(--radius); }
+.tab.active { color: var(--ink); }
+.tab.active svg { background: var(--vis); }
+
+/* ── Onboarding progress (a real 3-step sequence) ── */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.steps span { height: 6px; border-radius: 3px; background: var(--soft); }
+.steps span.done { background: var(--ink); }
+
+/* ── Pace slider ── */
+.pace-readout { font-family: var(--font-display); font-weight: 800; font-size: 64px; line-height: 1; }
+input[type='range'] { width: 100%; accent-color: var(--ink); height: 40px; }
+
+.spacer { flex: 1; }
+.center { display: grid; place-items: center; min-height: 100%; }

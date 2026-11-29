@@ -1,0 +1,51 @@
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
+import { AuthProvider, isOnboarded, useAuth } from './auth/AuthProvider'
+import { TabBar } from './components/TabBar'
+import { SignIn } from './pages/SignIn'
+import { Onboarding } from './pages/Onboarding'
+import { Placeholder } from './pages/Placeholder'
+import { Profile } from './pages/Profile'
+import { t } from './i18n/es'
+
+// Screens with the bottom tab bar. Keying the outlet by path re-runs the
+// fade-in, which gives the cross-fade between tabs.
+function TabsLayout() {
+  const { pathname } = useLocation()
+  return (
+    <>
+      <div key={pathname} className="fade-in">
+        <Outlet />
+      </div>
+      <TabBar />
+    </>
+  )
+}
+
+// Decides what a person sees: sign-in, onboarding, or the app.
+function Gate() {
+  const { loading, session, profile } = useAuth()
+  if (loading) return <div className="center muted">{t.app.loading}</div>
+  if (!session) return <SignIn />
+  if (!isOnboarded(profile)) return <Onboarding />
+  return (
+    <Routes>
+      <Route element={<TabsLayout />}>
+        <Route index element={<Placeholder title={t.tabs.discover} />} />
+        <Route path="mis-grupos" element={<Placeholder title={t.tabs.myGroups} />} />
+        <Route path="crear" element={<Placeholder title={t.tabs.create} />} />
+        <Route path="perfil" element={<Profile />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Gate />
+      </AuthProvider>
+    </BrowserRouter>
+  )
+}
