@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:db": "vitest run -c vitest.db.config.ts"
+    "test:db": "vitest run -c vitest.db.config.ts",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name pulse-runs --branch main"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.0",
@@ -31,6 +32,7 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.1"
   }
 }

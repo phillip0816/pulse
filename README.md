@@ -1,5 +1,7 @@
 # Pulse
 
+**En vivo:** https://pulse-runs.pages.dev
+
 Red social deportiva para hacer actividades con gente: encuentra un grupo de running cerca, únete, di "Voy", aparece y confirma tu asistencia.
 
 Mobile-first web app (PWA). React + TypeScript + Vite en el front, Supabase (Postgres, auth, row-level security) detrás. Sin servidor propio.
@@ -20,6 +22,7 @@ npm run dev               # http://localhost:5173 — ábrelo en modo móvil del
 | `npm test` | Tests unitarios: requisito de entrada, ventana de asistencia, botón de cada sesión, filtros, horas locales |
 | `npm run test:db` | Tests de seguridad contra la base de datos real (crea y borra usuarios de prueba) |
 | `npm run test:e2e` | Ciclo completo en Android (Chrome) e iPhone (Safari/WebKit). Espera ~3 min a que empiece una sesión de verdad. La primera vez: `npx playwright install chromium webkit` |
+| `npm run deploy` | Build + publica en Cloudflare Pages (`pulse-runs`). La primera vez: `npx wrangler login` |
 | `node scripts/make-icons.mjs` | Regenera los iconos de la app en `public/` |
 
 ## PWA
@@ -69,6 +72,6 @@ scripts/db.mjs      ejecuta SQL contra el proyecto
 - [x] Hito 3 — Crear grupo y sesiones
 - [x] Hito 4 — "Voy", asistencia, historial y requisito de entrada
 - [x] Hito 5 — estados vacíos/carga/error, PWA, tests
-- [ ] Hito 6 — deploy público
+- [x] Hito 6 — deploy público en Cloudflare Pages
 
 Fuera de v1: chat (se usa WhatsApp), pagos (solo se muestra el precio), funciones de seguridad, mapa, notificaciones push, apps nativas.

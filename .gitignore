@@ -35,3 +35,8 @@ playwright-report
 
 # Supabase CLI cache
 supabase/.temp
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
