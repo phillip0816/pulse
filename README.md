@@ -1,77 +1,91 @@
 # Pulse
 
-**En vivo:** https://pulse-runs.pages.dev
+**Live:** https://pulse-runs.pages.dev
 
-Red social deportiva para hacer actividades con gente: encuentra un grupo de running cerca, únete, di "Voy", aparece y confirma tu asistencia.
+A social app for doing sports with other people instead of alone. Find a running group near you, join it, tap **"Voy"** ("I'm going") on a session, show up, and confirm your attendance. Your attendance history builds credibility that unlocks groups with entry requirements.
 
-Mobile-first web app (PWA). React + TypeScript + Vite en el front, Supabase (Postgres, auth, row-level security) detrás. Sin servidor propio.
+Built mobile-first as an installable PWA for runners in Mexico City and Spain (the interface is in Spanish).
 
-## Cómo correrlo
+**Stack:** React 19 · TypeScript · Vite · Supabase (Postgres, Auth, Row-Level Security) · Vitest · Playwright · Cloudflare Pages
+
+## Highlights
+
+- **No custom backend.** All business rules are enforced in Postgres with row-level security and SQL functions, not just in the UI:
+  - only a group's admin can edit the group and its sessions;
+  - users can change only their own profile, RSVPs and attendance;
+  - joining a group with an entry requirement fails unless you've attended enough sessions;
+  - attendance is accepted only with a prior RSVP, from start time up to 3 hours later (server clock);
+  - an admin's phone number is visible only to group members.
+- **Tested at three levels:** unit tests for the app logic, security tests against the real database (they create and delete test users), and an end-to-end test of the full loop on Android Chrome and iPhone Safari (WebKit).
+- **Installable PWA that works offline:** the app shell, icons and fonts are cached on the phone; Supabase data is never cached, so it's always fresh.
+- **Activity-agnostic data model:** running is the first niche, but nothing assumes the activity is always running.
+
+## Features
+
+1. Accounts and profile (name, photo, city, usual pace)
+2. Discover groups in your city, filtered by activity, day and pace
+3. Group page with upcoming sessions and a WhatsApp button to contact the admin
+4. Create groups and sessions, with a "repeat weekly" option
+5. Join/leave and RSVP with one tap; admins see who's coming
+6. Self-confirmed attendance (no roll call)
+7. Attendance history and minimum-attendance entry requirements
+8. My Groups, with your next sessions on top
+
+## Run it locally
 
 ```bash
 npm install
-cp .env.example .env      # y rellena los valores (ver abajo)
-npm run dev               # http://localhost:5173 — ábrelo en modo móvil del navegador
+cp .env.example .env      # fill in the values (see below)
+npm run dev               # http://localhost:5173 — open it in your browser's mobile view
 ```
 
-| Comando | Qué hace |
+| Command | What it does |
 |---|---|
-| `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Comprueba tipos y genera `dist/` |
-| `npm run preview` | Sirve el build de producción (para probar la PWA y el modo sin conexión) |
-| `npm test` | Tests unitarios: requisito de entrada, ventana de asistencia, botón de cada sesión, filtros, horas locales |
-| `npm run test:db` | Tests de seguridad contra la base de datos real (crea y borra usuarios de prueba) |
-| `npm run test:e2e` | Ciclo completo en Android (Chrome) e iPhone (Safari/WebKit). Espera ~3 min a que empiece una sesión de verdad. La primera vez: `npx playwright install chromium webkit` |
-| `npm run deploy` | Build + publica en Cloudflare Pages (`pulse-runs`). La primera vez: `npx wrangler login` |
-| `node scripts/make-icons.mjs` | Regenera los iconos de la app en `public/` |
+| `npm run dev` | Development server |
+| `npm run build` | Type-checks and builds `dist/` |
+| `npm run preview` | Serves the production build (to test the PWA and offline mode) |
+| `npm test` | Unit tests: entry requirement, attendance window, session button state, filters, local times |
+| `npm run test:db` | Security tests against the real database |
+| `npm run test:e2e` | Full loop on Android (Chrome) and iPhone (Safari/WebKit). First time: `npx playwright install chromium webkit` |
+| `npm run deploy` | Builds and publishes to Cloudflare Pages. First time: `npx wrangler login` |
 
-## PWA
+### Environment variables (`.env`, never committed)
 
-Se instala desde el navegador: en Android aparece "Instalar" en Perfil; en iPhone, Safari → Compartir → "Añadir a pantalla de inicio". La app (código, iconos y fuentes) queda guardada en el teléfono y abre sin conexión; los datos de Supabase nunca se cachean, siempre son frescos.
-
-## Variables de entorno (`.env`, nunca se sube a git)
-
-| Variable | Dónde se usa |
+| Variable | Used by |
 |---|---|
-| `VITE_SUPABASE_URL` | App (navegador). URL del proyecto Supabase |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | App (navegador). Clave pública; la seguridad la pone RLS |
-| `SUPABASE_ACCESS_TOKEN` | Solo scripts locales (`scripts/db.mjs`, `test:db`). **Secreto** |
-| `SUPABASE_PROJECT_REF` | Solo scripts locales. ID del proyecto |
+| `VITE_SUPABASE_URL` | App (browser): Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | App (browser): public key; security comes from RLS |
+| `SUPABASE_ACCESS_TOKEN` | Local scripts only (`scripts/db.mjs`, `test:db`). **Secret** |
+| `SUPABASE_PROJECT_REF` | Local scripts only: project ID |
 
-## Base de datos
+## Database
 
-- `supabase/migrations/` — el esquema y **todas las reglas de seguridad**. Si cambias algo, crea un archivo nuevo, no edites uno ya aplicado.
-- `supabase/seed.sql` — 8 grupos inventados (4 Madrid, 4 CDMX) con sesiones para 4 semanas.
-- Aplicar SQL al proyecto: `node --env-file=.env scripts/db.mjs ruta/al/archivo.sql`
+- `supabase/migrations/`: the schema and **all security rules**. To change something, add a new migration; never edit one that was already applied.
+- `supabase/seed.sql`: 8 fictional groups (4 in Madrid, 4 in Mexico City) with sessions for 4 weeks.
+- Apply SQL to the project: `node --env-file=.env scripts/db.mjs path/to/file.sql`
 
-Reglas que impone la base de datos (no solo la app):
-- Solo el admin de un grupo edita el grupo y sus sesiones.
-- Cada usuario cambia solo su perfil, sus "Voy" y su asistencia.
-- Unirse a un grupo con requisito falla si no tienes suficientes sesiones asistidas.
-- La asistencia solo se acepta con "Voy" previo y desde la hora de inicio hasta 3 h después (reloj del servidor).
-- El teléfono del admin solo lo ven los miembros (función `group_contact`).
-
-## Estructura
+## Project structure
 
 ```
 src/
-  i18n/es.ts        todos los textos de la interfaz
-  styles.css        tokens de diseño "Dorsal" y estilos base
-  lib/              cliente Supabase, ciudades, actividades, formato, reglas
-  auth/             sesión + perfil del usuario
-  components/       piezas reutilizables (barra de pestañas…)
-  pages/            una pantalla por archivo
-tests/db/           tests de seguridad de la base de datos
-scripts/db.mjs      ejecuta SQL contra el proyecto
+  i18n/es.ts        all interface text (ready for more languages)
+  styles.css        "Dorsal" design tokens and base styles
+  lib/              Supabase client, cities, activities, formatting, rules
+  auth/             session and user profile
+  components/       reusable pieces (tab bar…)
+  pages/            one screen per file
+tests/db/           database security tests
+tests/e2e/          end-to-end tests (Playwright)
+scripts/db.mjs      runs SQL against the project
 ```
 
-## Estado
+## Status
 
-- [x] Hito 1 — proyecto, esquema con seguridad, inicio de sesión, onboarding, datos de prueba
-- [x] Hito 2 — Descubrir, página de grupo, unirse
-- [x] Hito 3 — Crear grupo y sesiones
-- [x] Hito 4 — "Voy", asistencia, historial y requisito de entrada
-- [x] Hito 5 — estados vacíos/carga/error, PWA, tests
-- [x] Hito 6 — deploy público en Cloudflare Pages
+- [x] Milestone 1: project setup, secure schema, sign-in, onboarding, seed data
+- [x] Milestone 2: Discover, group page, join and leave
+- [x] Milestone 3: create groups and sessions
+- [x] Milestone 4: RSVP, attendance, history and entry requirements
+- [x] Milestone 5: empty/loading/error states, PWA, tests
+- [x] Milestone 6: public deploy on Cloudflare Pages
 
-Fuera de v1: chat (se usa WhatsApp), pagos (solo se muestra el precio), funciones de seguridad, mapa, notificaciones push, apps nativas.
+Out of scope for v1: chat (WhatsApp is used instead), payments (prices are display-only), map, push notifications and native apps.
